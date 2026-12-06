@@ -1,27 +1,37 @@
 using MassTransit;
-using StockTrackerApp.Contracts; // adjust to wherever your message classes are
-using System.Net.Http;
+using StockTrackerApp.Contracts;
 using System.Text.Json;
 
 namespace StockTrackerApp.Services;
 
 public class StockPollingService : BackgroundService
 {
+    private static readonly HttpClient _client = new()
+    {
+        BaseAddress = new Uri("https://downstox.com/"),
+        Timeout = TimeSpan.FromSeconds(20)
+    };
+
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<StockPollingService> _logger;
-    private readonly IPublishEndpoint _publishEndpoint;
-    private readonly string[] _symbols = { "RELIANCE"};
-
-    // public StockPollingService(IPublishEndpoint publishEndpoint)
-    //     => _publishEndpoint = publishEndpoint;
-
+    private readonly string _symbolsFilePath;
+    private readonly TimeSpan _interval;
 
     public StockPollingService(
         IServiceScopeFactory scopeFactory,
-        ILogger<StockPollingService> logger)
+        ILogger<StockPollingService> logger,
+        IConfiguration configuration)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
+
+        var fileName = configuration["Polling:SymbolsFile"] ?? "stocks.txt";
+        _symbolsFilePath = Path.IsPathRooted(fileName)
+            ? fileName
+            : Path.Combine(AppContext.BaseDirectory, fileName);
+
+        var seconds = configuration.GetValue("Polling:IntervalSeconds", 10);
+        _interval = TimeSpan.FromSeconds(seconds);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -30,81 +40,105 @@ public class StockPollingService : BackgroundService
         {
             try
             {
-                // using var scope = _scopeFactory.CreateScope();
+                var symbols = await LoadSymbolsAsync(stoppingToken);
 
-                // var publishEndpoint = scope.ServiceProvider
-                //     .GetRequiredService<IPublishEndpoint>();
+                if (symbols.Count == 0)
+                {
+                    _logger.LogWarning("No symbols found in {Path}", _symbolsFilePath);
+                }
+                else
+                {
+                    await using var scope = _scopeFactory.CreateAsyncScope();
+                    var publishEndpoint = scope.ServiceProvider.GetRequiredService<IPublishEndpoint>();
 
-                // await publishEndpoint.Publish(new StockPriceUpdate(
-                //     Symbol: "RELIANCE.NS",
-                //     Price: quote.Price,
-                //     PreviousPrice: quote.PreviousClose,
-                //     Timestamp: DateTime.UtcNow
-                // ), stoppingToken);
+                    foreach (var symbol in symbols)
+                    {
+                        stoppingToken.ThrowIfCancellationRequested();
 
-                // await publishEndpoint.Publish(new StockPriceUpdate
-                // ("MSFT",
-                //     425.50m,
-                //     425.50m,
-                //     DateTime.UtcNow
-                // ), stoppingToken);
- 
-            foreach (var symbol in _symbols)
-            {
-                var priceData = await FetchPriceAsync(symbol, stoppingToken); // call external API
-                await _publishEndpoint.Publish(new StockPriceUpdate(
-                    symbol, priceData.Price, priceData.ChangePercent, DateTime.UtcNow),
-                    stoppingToken);
+                        try
+                        {
+                            var (price, changePercent) = await FetchPriceAsync(symbol, stoppingToken);
+
+                            await publishEndpoint.Publish(
+                                new StockPriceUpdate(symbol, price, DateTime.UtcNow),
+                                stoppingToken);
+
+                            _logger.LogInformation("Published update for {Symbol}", symbol);
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            // One bad symbol must not stop the others
+                            _logger.LogError(ex, "Failed to process {Symbol}", symbol);
+                        }
+                    }
+                }
+
+                await Task.Delay(_interval, stoppingToken);
             }
-            await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken);
-   
-                _logger.LogInformation("Published stock price update");
-            }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
-                // Expected during application shutdown
+                break; // normal shutdown
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to publish stock price update");
+                _logger.LogError(ex, "Polling cycle failed");
+                try { await Task.Delay(_interval, stoppingToken); }
+                catch (OperationCanceledException) { break; }
             }
-
-            await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken);
         }
+
+        _logger.LogInformation("Polling stopped.");
     }
-    
-    private async Task<(decimal Price, decimal ChangePercent)> FetchPriceAsync(string symbol,CancellationToken stoppingToken)
-{
-    // It is best practice to share a single HttpClient instance via Dependency Injection 
-    // rather than instantiating it locally, but keeping your structure here:
-    using var client = new HttpClient
-    {
-        BaseAddress = new Uri("https://downstox.com/"),
-        Timeout = TimeSpan.FromSeconds(20)
-    };
 
-    using var response = await client.GetAsync($"api/stocks/{Uri.EscapeDataString(symbol)}");
-    var json = await response.Content.ReadAsStringAsync();
-
-    if (!response.IsSuccessStatusCode)
+    private async Task<List<string>> LoadSymbolsAsync(CancellationToken ct)
     {
-        throw new HttpRequestException($"API returned {(int)response.StatusCode}: {json}");
+        if (!File.Exists(_symbolsFilePath))
+        {
+            _logger.LogError("Symbols file not found: {Path}", _symbolsFilePath);
+            return new List<string>();
+        }
+
+        var lines = await File.ReadAllLinesAsync(_symbolsFilePath, ct);
+
+        return lines
+            .Select(l => l.Trim())
+            .Where(l => l.Length > 0 && !l.StartsWith('#'))
+            .Select(l => l.ToUpperInvariant())
+            .Distinct()
+            .ToList();
     }
-//     var body = await response.Content.ReadAsStringAsync(stoppingToken);
-// _logger.LogInformation("Stock API returned HTTP {StatusCode}. Body: {body}", (int)response.StatusCode, body);
-    // Parse the JSON response. 
-    // Adjust the property names ("price", "changePercent") to match your API's actual schema.
-    using var doc = JsonDocument.Parse(json);
-    var root = doc.RootElement;
-    _logger.LogInformation("Stock API returned HTTP {StatusCode}. Body: {body}", (int)response.StatusCode, root);
-    // decimal price = root.GetProperty("price").GetDecimal();
-    // decimal changePercent = root.GetProperty("changePercent").GetDecimal();
 
-    return (10, 10);
-}
-    // private Task<(decimal Price, decimal ChangePercent)> FetchPriceAsync(string symbol)
-    // {
-    //     // Call a real API like Alpha Vantage, Finnhub, or IEX Cloud here
-    //     throw new NotImplementedException();
-    // }
+    private async Task<(decimal Price, decimal ChangePercent)> FetchPriceAsync(
+        string symbol, CancellationToken stoppingToken)
+    {
+        using var response = await _client.GetAsync(
+            $"api/stocks/{Uri.EscapeDataString(symbol)}", stoppingToken);
+
+        var json = await response.Content.ReadAsStringAsync(stoppingToken);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new HttpRequestException(
+                $"Stock API returned {(int)response.StatusCode}: {json}");
+        }
+
+        using var doc = JsonDocument.Parse(json);
+
+        if (!doc.RootElement.TryGetProperty("live", out var live) ||
+            !live.TryGetProperty("ltp", out var ltp) ||
+            !live.TryGetProperty("changePct", out var changePct))
+        {
+            throw new InvalidOperationException(
+                $"Response for '{symbol}' is missing live price data: {json}");
+        }
+
+        var price = ltp.GetDecimal();
+        var changePercent = changePct.GetDecimal();
+
+        _logger.LogInformation(
+            "Fetched {symbol}: Price={price}, ChangePercent={changePercent}",
+            symbol, price, changePercent);
+
+        return (price, changePercent);
+    }
 }

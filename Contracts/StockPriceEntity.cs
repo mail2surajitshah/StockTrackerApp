@@ -2,9 +2,9 @@
 namespace StockTrackerApp.Contracts;
 public class StockPriceEntity
 {
-    public int Id { get; set; }
-    public string Symbol { get; set; } = string.Empty;
-    public decimal Price { get; set; }
-    public decimal ChangePercent { get; set; }
-    public DateTime Timestamp { get; set; }
+    public int id { get; set; }
+    public string symbol { get; set; } = string.Empty;
+    public string name { get; set; } = string.Empty;
+    public decimal price { get; set; }
+    public DateTime created_at { get; set; }
 }

@@ -21,8 +21,8 @@ builder.Services.AddRazorPages();
 //         });
 //     });
 // });
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));;
+builder.Services.AddSingleton<IPollingControl, PollingControl>();
+builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));;
 builder.Services.AddHostedService<StockPollingService>();
 builder.Services.AddMassTransit(x =>
 {
