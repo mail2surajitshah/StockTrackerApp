@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("StockTrackerApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+13e65cca20ed41f5603683845b229e5112c0e46c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bdc1c2c063264c2ab626a8ab4726940e3c2bc10b")]
 [assembly: System.Reflection.AssemblyProductAttribute("StockTrackerApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("StockTrackerApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
