@@ -1,0 +1,22 @@
+# Build outputs
+/bin
+/obj
+/out
+/publish
+
+# Visual Studio & Rider IDE files
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local secrets & environment files
+appsettings.Development.json
+appsettings.*.local.json
+.env
+*.pfx
+
+# Test results & coverage
+TestResults/

@@ -1,0 +1,21 @@
+
+# docker-compose.yml
+name: stocktracker-ft
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Management UI
+    volumes:
+      - docker_files:/usr/share/nginx/html/assets
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    restart: unless-stopped
+
+volumes:
+  docker_files:
+    external: true

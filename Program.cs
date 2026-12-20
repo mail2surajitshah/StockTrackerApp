@@ -29,7 +29,7 @@ builder.Services.AddMassTransit(x =>
     x.AddConsumer<StockPriceConsumer>();
     x.UsingRabbitMq((context, cfg) =>
     {
-        cfg.Host("localhost", "/", h => { h.Username("guest"); h.Password("guest"); });
+        cfg.Host("localhost", "/", h => { h.Username("admin"); h.Password("admin123"); });
         cfg.ReceiveEndpoint("stock-price-processor", e =>
         {
             e.ConfigureConsumer<StockPriceConsumer>(context);

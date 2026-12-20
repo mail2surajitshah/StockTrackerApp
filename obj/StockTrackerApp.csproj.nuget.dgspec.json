@@ -10,11 +10,11 @@
         "projectUniqueName": "E:\\Learning\\StockTrackerApp - git\\StockTrackerApp\\StockTrackerApp.csproj",
         "projectName": "StockTrackerApp",
         "projectPath": "E:\\Learning\\StockTrackerApp - git\\StockTrackerApp\\StockTrackerApp.csproj",
-        "packagesPath": "C:\\Users\\Raja\\.nuget\\packages\\",
+        "packagesPath": "C:\\Users\\TEMP\\.nuget\\packages\\",
         "outputPath": "E:\\Learning\\StockTrackerApp - git\\StockTrackerApp\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\Raja\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\TEMP\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"

@@ -383,3 +383,4 @@ E:\Learning\StockTrackerApp - git\StockTrackerApp\obj\Debug\net10.0\refint\Stock
 E:\Learning\StockTrackerApp - git\StockTrackerApp\obj\Debug\net10.0\StockTrackerApp.pdb
 E:\Learning\StockTrackerApp - git\StockTrackerApp\obj\Debug\net10.0\StockTrackerApp.genruntimeconfig.cache
 E:\Learning\StockTrackerApp - git\StockTrackerApp\obj\Debug\net10.0\ref\StockTrackerApp.dll
+E:\Learning\StockTrackerApp - git\StockTrackerApp\bin\Debug\net10.0\appsettings.FT.json

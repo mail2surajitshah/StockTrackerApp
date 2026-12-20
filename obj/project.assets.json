@@ -15,10 +15,10 @@
           }
         }
       },
-      "MassTransit/8.5.12": {
+      "MassTransit/8.5.13": {
         "type": "package",
         "dependencies": {
-          "MassTransit.Abstractions": "8.5.12"
+          "MassTransit.Abstractions": "8.5.13"
         },
         "compile": {
           "lib/net10.0/MassTransit.dll": {
@@ -31,7 +31,7 @@
           }
         }
       },
-      "MassTransit.Abstractions/8.5.12": {
+      "MassTransit.Abstractions/8.5.13": {
         "type": "package",
         "compile": {
           "lib/net10.0/MassTransit.Abstractions.dll": {
@@ -44,11 +44,11 @@
           }
         }
       },
-      "MassTransit.RabbitMQ/8.5.12": {
+      "MassTransit.RabbitMQ/8.5.13": {
         "type": "package",
         "dependencies": {
-          "MassTransit": "8.5.12",
-          "RabbitMQ.Client": "7.2.2"
+          "MassTransit": "8.5.13",
+          "RabbitMQ.Client": "7.3.0"
         },
         "compile": {
           "lib/net10.0/MassTransit.RabbitMqTransport.dll": {
@@ -554,7 +554,7 @@
           }
         }
       },
-      "RabbitMQ.Client/7.2.2": {
+      "RabbitMQ.Client/7.3.0": {
         "type": "package",
         "compile": {
           "lib/net8.0/RabbitMQ.Client.dll": {
@@ -714,10 +714,10 @@
         "logo.png"
       ]
     },
-    "MassTransit/8.5.12": {
-      "sha512": "qpesi9ZPcT3+1w7HLw4rtkS0MRiX90WSaFNp3CXdaTGKhdmZn3nIozysvEpdoVfLM4Bwq9Kx7okGxRvLBY9Qcw==",
+    "MassTransit/8.5.13": {
+      "sha512": "cKF2HQG3ehu/rQtNk2jAkwZW26dhI7zR/TDAPJ6EAtH7Blg3ft588WmZ1xuKncLRtRVTOHgP1ySe68YKfn8FCA==",
       "type": "package",
-      "path": "masstransit/8.5.12",
+      "path": "masstransit/8.5.13",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -732,15 +732,15 @@
         "lib/net9.0/MassTransit.xml",
         "lib/netstandard2.0/MassTransit.dll",
         "lib/netstandard2.0/MassTransit.xml",
-        "masstransit.8.5.12.nupkg.sha512",
+        "masstransit.8.5.13.nupkg.sha512",
         "masstransit.nuspec",
         "mt-logo-small.png"
       ]
     },
-    "MassTransit.Abstractions/8.5.12": {
-      "sha512": "NauNyaQsJVfLSY3Jw/zr26POQpEnfjerHCrrK3kUmkCDIpC63PZD1AjihGFgq0KH5eGagMJ7GRHN74w8mI69Kg==",
+    "MassTransit.Abstractions/8.5.13": {
+      "sha512": "M0jVKg2Udst9SvyngGcGNqLL9Jchi4WaNzyWIZg1WTaUBowOldQKA/PpET5LceUmPMUNtKWIyqplvq3n4skscg==",
       "type": "package",
-      "path": "masstransit.abstractions/8.5.12",
+      "path": "masstransit.abstractions/8.5.13",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -755,15 +755,15 @@
         "lib/net9.0/MassTransit.Abstractions.xml",
         "lib/netstandard2.0/MassTransit.Abstractions.dll",
         "lib/netstandard2.0/MassTransit.Abstractions.xml",
-        "masstransit.abstractions.8.5.12.nupkg.sha512",
+        "masstransit.abstractions.8.5.13.nupkg.sha512",
         "masstransit.abstractions.nuspec",
         "mt-logo-small.png"
       ]
     },
-    "MassTransit.RabbitMQ/8.5.12": {
-      "sha512": "j8MQni+zMmUpAQ8VKIcuBakJ2ptZy0wSahd1LCVyRUvFrI8Bg0YtFsRk6w0/R1hdD3u0TuMvPKQAaNIZe8nSxQ==",
+    "MassTransit.RabbitMQ/8.5.13": {
+      "sha512": "n8GebRvfn/3JyISJJHxr2ABmTS8wvn8ya5Vj0jGJ96xNAhVyfB/JVYgE6KM1sIT+eN9N45Kknqyrabm8Mue0Zw==",
       "type": "package",
-      "path": "masstransit.rabbitmq/8.5.12",
+      "path": "masstransit.rabbitmq/8.5.13",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -778,7 +778,7 @@
         "lib/net9.0/MassTransit.RabbitMqTransport.xml",
         "lib/netstandard2.0/MassTransit.RabbitMqTransport.dll",
         "lib/netstandard2.0/MassTransit.RabbitMqTransport.xml",
-        "masstransit.rabbitmq.8.5.12.nupkg.sha512",
+        "masstransit.rabbitmq.8.5.13.nupkg.sha512",
         "masstransit.rabbitmq.nuspec",
         "mt-logo-small.png"
       ]
@@ -2068,10 +2068,10 @@
         "postgresql.png"
       ]
     },
-    "RabbitMQ.Client/7.2.2": {
-      "sha512": "k4b6RnTXpLbsF96V93ooNYxgPMnoA2tEm24B6AXNJr1mG8wwNYdA1XJtgU66L5xqeGyveS7SJriRzlX3cbqQNA==",
+    "RabbitMQ.Client/7.3.0": {
+      "sha512": "6bAg8jxUdOw6exxmaOIpE9QiNr8+rUAaJZrAezxf3RaRJ+YnHgOh7pqqsMaTNHPL7wj8FSNAOtzGoWxSHuqsqw==",
       "type": "package",
-      "path": "rabbitmq.client/7.2.2",
+      "path": "rabbitmq.client/7.3.0",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -2081,7 +2081,7 @@
         "lib/net8.0/RabbitMQ.Client.xml",
         "lib/netstandard2.0/RabbitMQ.Client.dll",
         "lib/netstandard2.0/RabbitMQ.Client.xml",
-        "rabbitmq.client.7.2.2.nupkg.sha512",
+        "rabbitmq.client.7.3.0.nupkg.sha512",
         "rabbitmq.client.nuspec"
       ]
     },
@@ -2280,7 +2280,7 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Raja\\.nuget\\packages\\": {}
+    "C:\\Users\\TEMP\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
@@ -2288,11 +2288,11 @@
       "projectUniqueName": "E:\\Learning\\StockTrackerApp - git\\StockTrackerApp\\StockTrackerApp.csproj",
       "projectName": "StockTrackerApp",
       "projectPath": "E:\\Learning\\StockTrackerApp - git\\StockTrackerApp\\StockTrackerApp.csproj",
-      "packagesPath": "C:\\Users\\Raja\\.nuget\\packages\\",
+      "packagesPath": "C:\\Users\\TEMP\\.nuget\\packages\\",
       "outputPath": "E:\\Learning\\StockTrackerApp - git\\StockTrackerApp\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\Raja\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\TEMP\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
