@@ -1,5 +1,0 @@
-# NSE symbols
-RELIANCE
-TCS
-INFY
-HDFCBANK

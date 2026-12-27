@@ -1,19 +1,30 @@
 
-# docker-compose.yml
+# Run below commands on by one after creating the docker file
+# docker build -t stocktrackerapi:1.0.0 .
+# docker rm -f stocktrackerapi
+# docker run -d --name stocktrackerapi -p 5191:5191 -e ASPNETCORE_ENVIRONMENT=FT -e "ConnectionStrings__DefaultConnection=Host=host.docker.internal;Port=5432;Database=StockTracker;Username=postgres;Password=sks@1" stocktrackerapi:1.0.0
+
+# docker run -d --name stocktrackerapi -p 5191:8080 -e ASPNETCORE_ENVIRONMENT=FT -e "ConnectionStrings__DefaultConnection=Host=host.docker.internal;Port=5432;Database=StockTracker;Username=postgres;Password=sks@1" stocktrackerapi:1.0.0
+# docker run -d --name stocktrackerapi -p 5191:5191 -e ASPNETCORE_ENVIRONMENT=FT -e "ASPNETCORE_URLS=http://+:5191" -e "ConnectionStrings__DefaultConnection=Host=host.docker.internal;Port=5432;Database=StockTracker;Username=postgres;Password=sks@1" stocktrackerapi:1.0.0
+# docker run -d --name stocktrackerapi -p 5191:5191 -e ASPNETCORE_ENVIRONMENT=FT -e "ASPNETCORE_URLS=http://+:5191" stocktrackerapi:1.0.0
+# docker run -d --name stocktrackerapi -p 5191:5191 -e ASPNETCORE_ENVIRONMENT=FT -e "ConnectionStrings__DefaultConnection=Host=host.docker.internal;Port=5432;Database=StockTracker;Username=postgres;Password=sks@1" stocktrackerapi:1.0.0
+
 name: stocktracker-ft
 
 services:
-  rabbitmq:
-    image: rabbitmq:3-management
-    container_name: rabbitmq
+  stocktrackerapi:
+    image: stocktrackerapp:ft
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stocktrackerapp
+    environment:
+      ASPNETCORE_ENVIRONMENT: FT
+      ASPNETCORE_URLS: http://+:5191
     ports:
-      - "5672:5672"   # AMQP
-      - "15672:15672" # Management UI
+      - "5191:5191"
     volumes:
       - docker_files:/usr/share/nginx/html/assets
-    environment:
-      RABBITMQ_DEFAULT_USER: admin
-      RABBITMQ_DEFAULT_PASS: admin123
     restart: unless-stopped
 
 volumes:

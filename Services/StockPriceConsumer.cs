@@ -81,7 +81,7 @@ public class StockPriceConsumer : IConsumer<StockPriceUpdate>
         // _httpClient = httpClient;
         var _httpClient = new HttpClient
         {
-            BaseAddress = new Uri("http://localhost:5190")
+            BaseAddress = new Uri("http://localhost:5191")
         };
 
         // // 1. Check if the stock already exists at this price via GET /api/Stocks

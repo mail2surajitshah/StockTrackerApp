@@ -11,6 +11,8 @@ public class StockPollingService : BackgroundService
         BaseAddress = new Uri("https://downstox.com/"),
         Timeout = TimeSpan.FromSeconds(20)
     };
+    // _client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36");
+    // _client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
 
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<StockPollingService> _logger;
@@ -26,10 +28,8 @@ public class StockPollingService : BackgroundService
         _logger = logger;
 
         var fileName = configuration["Polling:SymbolsFile"] ?? "stocks.txt";
-        _symbolsFilePath = Path.IsPathRooted(fileName)
-            ? fileName
-            : Path.Combine(AppContext.BaseDirectory, fileName);
-
+        var folderPath = configuration["Polling:SymbolsFilePath"];
+        _symbolsFilePath = string.IsNullOrEmpty(folderPath) ? Path.Combine(AppContext.BaseDirectory, fileName) : Path.Combine(folderPath, fileName);
         var seconds = configuration.GetValue("Polling:IntervalSeconds", 10);
         _interval = TimeSpan.FromSeconds(seconds);
     }
@@ -40,6 +40,7 @@ public class StockPollingService : BackgroundService
         {
             try
             {
+
                 var symbols = await LoadSymbolsAsync(stoppingToken);
 
                 if (symbols.Count == 0)
@@ -54,14 +55,11 @@ public class StockPollingService : BackgroundService
                     foreach (var symbol in symbols)
                     {
                         stoppingToken.ThrowIfCancellationRequested();
-
                         try
                         {
                             var (price, changePercent) = await FetchPriceAsync(symbol, stoppingToken);
 
-                            await publishEndpoint.Publish(
-                                new StockPriceUpdate(symbol, price, DateTime.UtcNow),
-                                stoppingToken);
+                            await publishEndpoint.Publish(new StockPriceUpdate(symbol, price, DateTime.UtcNow), stoppingToken);
 
                             _logger.LogInformation("Published update for {Symbol}", symbol);
                         }
@@ -108,18 +106,16 @@ public class StockPollingService : BackgroundService
             .ToList();
     }
 
-    private async Task<(decimal Price, decimal ChangePercent)> FetchPriceAsync(
-        string symbol, CancellationToken stoppingToken)
+    private async Task<(decimal Price, decimal ChangePercent)> FetchPriceAsync(string symbol, CancellationToken stoppingToken)
     {
-        using var response = await _client.GetAsync(
-            $"api/stocks/{Uri.EscapeDataString(symbol)}", stoppingToken);
+        _logger.LogInformation("Fetched {symbol}: ", symbol);
+        using var response = await _client.GetAsync($"api/stocks/{Uri.EscapeDataString(symbol)}", stoppingToken);
 
         var json = await response.Content.ReadAsStringAsync(stoppingToken);
 
         if (!response.IsSuccessStatusCode)
         {
-            throw new HttpRequestException(
-                $"Stock API returned {(int)response.StatusCode}: {json}");
+            throw new HttpRequestException($"Stock API returned {(int)response.StatusCode}: {json}");
         }
 
         using var doc = JsonDocument.Parse(json);
@@ -128,16 +124,13 @@ public class StockPollingService : BackgroundService
             !live.TryGetProperty("ltp", out var ltp) ||
             !live.TryGetProperty("changePct", out var changePct))
         {
-            throw new InvalidOperationException(
-                $"Response for '{symbol}' is missing live price data: {json}");
+            throw new InvalidOperationException($"Response for '{symbol}' is missing live price data: {json}");
         }
 
         var price = ltp.GetDecimal();
         var changePercent = changePct.GetDecimal();
 
-        _logger.LogInformation(
-            "Fetched {symbol}: Price={price}, ChangePercent={changePercent}",
-            symbol, price, changePercent);
+        _logger.LogInformation("Fetched {symbol}: Price={price}, ChangePercent={changePercent}", symbol, price, changePercent);
 
         return (price, changePercent);
     }
