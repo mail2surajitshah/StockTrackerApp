@@ -101,37 +101,57 @@ public class StockPollingService : BackgroundService
         return lines
             .Select(l => l.Trim())
             .Where(l => l.Length > 0 && !l.StartsWith('#'))
-            .Select(l => l.ToUpperInvariant())
+            .Select(l => l.Split('|')[0].Trim())
+            .Where(symbol => symbol.Length > 0)
+            .Select(symbol => symbol.ToUpperInvariant())
             .Distinct()
             .ToList();
     }
 
     private async Task<(decimal Price, decimal ChangePercent)> FetchPriceAsync(string symbol, CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Fetched {symbol}: ", symbol);
+        _logger.LogInformation("Fetching {symbol}...", symbol);
         using var response = await _client.GetAsync($"api/stocks/{Uri.EscapeDataString(symbol)}", stoppingToken);
 
         var json = await response.Content.ReadAsStringAsync(stoppingToken);
-
         if (!response.IsSuccessStatusCode)
         {
             throw new HttpRequestException($"Stock API returned {(int)response.StatusCode}: {json}");
         }
 
         using var doc = JsonDocument.Parse(json);
+        var root = doc.RootElement;
 
-        if (!doc.RootElement.TryGetProperty("live", out var live) ||
-            !live.TryGetProperty("ltp", out var ltp) ||
-            !live.TryGetProperty("changePct", out var changePct))
+        decimal price;
+        decimal changePercent;
+
+        // 1. Prefer live market data when available and not null
+        if (root.TryGetProperty("live", out var live) &&
+            live.ValueKind == JsonValueKind.Object &&
+            live.TryGetProperty("ltp", out var ltp) &&
+            ltp.TryGetDecimal(out price))
         {
-            throw new InvalidOperationException($"Response for '{symbol}' is missing live price data: {json}");
+            changePercent = live.TryGetProperty("changePct", out var changePct) && changePct.TryGetDecimal(out var pct)
+                ? pct
+                : 0m;
         }
-
-        var price = ltp.GetDecimal();
-        var changePercent = changePct.GetDecimal();
+        // 2. Fallback to fundamentals.cmp when "live" is null (e.g., market closed)
+        else if (root.TryGetProperty("fundamentals", out var fundamentals) &&
+                 fundamentals.ValueKind == JsonValueKind.Object &&
+                 fundamentals.TryGetProperty("cmp", out var cmp) &&
+                 cmp.TryGetDecimal(out price))
+        {
+            changePercent = 0m;
+            _logger.LogWarning("Live data is null for {symbol}; falling back to fundamentals.cmp", symbol);
+        }
+        else
+        {
+            throw new InvalidOperationException($"Response for '{symbol}' is missing both live and fallback price data: {json}");
+        }
 
         _logger.LogInformation("Fetched {symbol}: Price={price}, ChangePercent={changePercent}", symbol, price, changePercent);
 
         return (price, changePercent);
     }
+
 }

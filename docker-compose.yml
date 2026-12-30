@@ -12,7 +12,7 @@
 name: stocktracker-ft
 
 services:
-  stocktrackerapi:
+  stocktrackerapp:
     image: stocktrackerapp:ft
     build:
       context: .
